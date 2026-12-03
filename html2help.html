@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTML to HELPSC — Binary Tree Converter</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 13px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Header */
+    .topbar {
+      height: 54px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .brand-badge {
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      color: var(--text-subtle);
+      font-weight: 400;
+      font-size: 12px;
+      border-left: 1px solid var(--border);
+      padding-left: 10px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .text-input {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-main);
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 7px 10px;
+      outline: none;
+      width: 210px;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: #94a3b8;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* Main Split Workspace */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      padding: 14px;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      height: 40px;
+      padding: 0 14px;
+      background: var(--bg-app);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .header-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 11.5px;
+    }
+
+    /* HTML Input Box */
+    .code-textarea {
+      flex: 1;
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--text-main);
+      background: #ffffff;
+      tab-size: 2;
+    }
+
+    /* Right Side Preview & Binary Summary */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .meta-bar {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: #ffffff;
+    }
+
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text-muted);
+    }
+
+    .pill-ok {
+      background: var(--green-soft);
+      border-color: #a7f3d0;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .pill-err {
+      background: var(--red-soft);
+      border-color: #fecaca;
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .tree-preview {
+      flex: 1;
+      overflow: auto;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .tree-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 6px;
+      border-radius: 5px;
+    }
+
+    .tree-row:hover {
+      background: var(--bg-hover);
+    }
+
+    .tree-children {
+      margin-left: 16px;
+      padding-left: 10px;
+      border-left: 1px dashed var(--border-strong);
+    }
+
+    .ptr-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .ptr-root { background: var(--accent-soft); color: var(--accent); }
+    .ptr-left { background: var(--green-soft); color: var(--green); }
+    .ptr-right { background: var(--amber-soft); color: var(--amber); }
+
+    .hex-preview {
+      height: 150px;
+      overflow: auto;
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #334155;
+      background: #ffffff;
+      white-space: pre;
+    }
+
+    .hex-sig {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    .hex-ver {
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 700;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    .statusbar {
+      height: 28px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">HTML → .HELPSC</span>
+        <span>Binary Context-Help Converter</span>
+        <span class="brand-sub">Signature: HELPSC + int32(1)</span>
+      </div>
+
+      <div class="topbar-actions">
+        <input
+          id="filenameInput"
+          class="text-input"
+          type="text"
+          value="context-help.helpsc"
+          aria-label="Output filename"
+          title="Output .helpsc filename"
+        />
+        <button id="downloadBtn" class="btn btn-primary" type="button">
+          ⬇ Download Binary (.helpsc)
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Converter Workspace -->
+    <main class="workspace">
+      <!-- Left: HTML Code Input Box -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">HTML Input Code</span>
+          <div class="header-tools">
+            <button id="sampleBtn" class="btn btn-sm" type="button">Load Sample HTML</button>
+            <button id="clearBtn" class="btn btn-sm" type="button">Clear</button>
+          </div>
+        </div>
+        <textarea
+          id="htmlInput"
+          class="code-textarea"
+          spellcheck="false"
+          placeholder="Paste or type your HTML code here (e.g., <html><head><title>Help</title></head><body><h1>Topic</h1><p>Details...</p></body></html>)..."
+        ></textarea>
+      </section>
+
+      <!-- Right: Parsed Binary Tree & Hex Output -->
+      <section class="right-col">
+        <div class="card" style="flex: 1;">
+          <div class="card-header">
+            <span class="card-title">Converted Binary Tree Preview</span>
+            <span id="statusPill" class="pill pill-ok">READY</span>
+          </div>
+          <div class="meta-bar">
+            <span id="nodeCountPill" class="pill">0 nodes</span>
+            <span id="byteSizePill" class="pill">0 bytes</span>
+            <span class="pill">Root: &lt;html&gt;</span>
+          </div>
+          <div id="treePreview" class="tree-preview"></div>
+        </div>
+
+        <div class="card" style="flex: 0 0 auto;">
+          <div class="card-header">
+            <span class="card-title">Binary Header &amp; Payload Hex</span>
+            <span class="pill">HELPSC + 01 00 00 00</span>
+          </div>
+          <div id="hexPreview" class="hex-preview"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Status Bar -->
+    <footer class="statusbar">
+      <span id="statusMessage">Ready — Enter HTML code and click Download Binary (.helpsc)</span>
+      <span>Format: "HELPSC" (6B) + int32(1) (4B LE) + Pre-order Binary Tree</span>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const htmlInput = document.getElementById("htmlInput");
+      const filenameInput = document.getElementById("filenameInput");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const sampleBtn = document.getElementById("sampleBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const statusPill = document.getElementById("statusPill");
+      const nodeCountPill = document.getElementById("nodeCountPill");
+      const byteSizePill = document.getElementById("byteSizePill");
+      const treePreview = document.getElementById("treePreview");
+      const hexPreview = document.getElementById("hexPreview");
+      const statusMessage = document.getElementById("statusMessage");
+
+      const SAMPLE_HTML = `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Context Help — Quick Reference</title>
+  </head>
+  <body style="font-family: system-ui, sans-serif; padding: 24px; color: #0f172a; line-height: 1.6;">
+    <header style="border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px;">
+      <h1 style="margin: 0; font-size: 20px; color: #2563eb;">Context-Help Documentation</h1>
+      <p style="margin: 6px 0 0; color: #475569;">Converted from HTML into a HELPSC binary tree file.</p>
+    </header>
+    <section id="usage">
+      <h2 style="font-size: 16px;">How It Works</h2>
+      <ul>
+        <li>The <code>&lt;html&gt;</code> tag serves as the binary tree root.</li>
+        <li>Nested tags link through <strong>Left</strong> (first child) and <strong>Right</strong> (next sibling) pointers.</li>
+        <li>Open the downloaded <code>.helpsc</code> file in the HELPSC Browser to view it in a frame.</li>
+      </ul>
+    </section>
+  </body>
+</html>`;
+
+      let currentTree = null;
+      let currentBinary = null;
+
+      // ============================================================
+      // 1. HTML String -> Left-Child / Right-Sibling Binary Tree
+      // ============================================================
+      function formatAttributes(el) {
+        if (!el.attributes || el.attributes.length === 0) return "";
+        return Array.from(el.attributes)
+          .map(attr => {
+            const escaped = attr.value.replace(/"/g, "&quot;");
+            return `${attr.name}="${escaped}"`;
+          })
+          .join(" ");
+      }
+
+      function domElementToBinaryNode(el, keepEmptyHead = true) {
+        const tag = el.tagName.toLowerCase();
+        const attrs = formatAttributes(el);
+
+        const childNodes = Array.from(el.childNodes);
+        const meaningfulChildren = [];
+
+        for (const child of childNodes) {
+          if (child.nodeType === Node.ELEMENT_NODE) {
+            // Skip auto-generated empty <head> if the input didn't specify one
+            if (
+              tag === "html" &&
+              child.tagName.toLowerCase() === "head" &&
+              !keepEmptyHead &&
+              child.childNodes.length === 0 &&
+              child.attributes.length === 0
+            ) {
+              continue;
+            }
+            meaningfulChildren.push(domElementToBinaryNode(child, keepEmptyHead));
+          } else if (child.nodeType === Node.TEXT_NODE) {
+            const text = child.nodeValue;
+            if (text && text.trim().length > 0) {
+              meaningfulChildren.push({
+                type: "text",
+                text: text.replace(/\s+/g, " ").trim()
+              });
+            }
+          }
+        }
+
+        // Pure text element (no child elements)
+        const hasElementChild = meaningfulChildren.some(c => !c.type);
+        if (!hasElementChild) {
+          const combinedText = meaningfulChildren.map(c => c.text).join(" ");
+          return {
+            tag,
+            attrs,
+            content: combinedText,
+            left: null,
+            right: null
+          };
+        }
+
+        // Mixed element + text children: convert text segments into <span> nodes if needed,
+        // and link children into a Left-Child / Right-Sibling chain
+        const childNodesList = meaningfulChildren.map(item => {
+          if (item.type === "text") {
+            return {
+              tag: "span",
+              attrs: "",
+              content: item.text,
+              left: null,
+              right: null
+            };
+          }
+          return item;
+        });
+
+        for (let i = 0; i < childNodesList.length - 1; i++) {
+          childNodesList[i].right = childNodesList[i + 1];
+        }
+
+        return {
+          tag,
+          attrs,
+          content: "",
+          left: childNodesList[0] || null,
+          right: null
+        };
+      }
+
+      function parseHtmlToBinaryTree(htmlText) {
+        const trimmed = htmlText.trim();
+        if (!trimmed) return null;
+
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(trimmed, "text/html");
+        const hasExplicitHead = /<head[\s>]/i.test(trimmed);
+
+        return domElementToBinaryNode(doc.documentElement, hasExplicitHead);
+      }
+
+      function countNodes(node) {
+        if (!node) return 0;
+        return 1 + countNodes(node.left) + countNodes(node.right);
+      }
+
+      // ============================================================
+      // 2. Binary Serializer ("HELPSC" + 32-bit int 1 + Tree)
+      // ============================================================
+      class BinaryWriter {
+        constructor(initialSize = 512) {
+          this.buffer = new Uint8Array(initialSize);
+          this.view = new DataView(this.buffer.buffer);
+          this.offset = 0;
+          this.encoder = new TextEncoder();
+        }
+
+        ensure(extra) {
+          if (this.offset + extra <= this.buffer.length) return;
+          let nextSize = this.buffer.length * 2;
+          while (nextSize < this.offset + extra) nextSize *= 2;
+          const next = new Uint8Array(nextSize);
+          next.set(this.buffer);
+          this.buffer = next;
+          this.view = new DataView(this.buffer.buffer);
+        }
+
+        writeUint8(val) {
+          this.ensure(1);
+          this.view.setUint8(this.offset, val);
+          this.offset += 1;
+        }
+
+        writeInt32LE(val) {
+          this.ensure(4);
+          this.view.setInt32(this.offset, val, true);
+          this.offset += 4;
+        }
+
+        writeAscii(str) {
+          this.ensure(str.length);
+          for (let i = 0; i < str.length; i++) {
+            this.buffer[this.offset++] = str.charCodeAt(i) & 0xff;
+          }
+        }
+
+        writeUtf8String(str) {
+          const bytes = this.encoder.encode(str || "");
+          this.writeInt32LE(bytes.length);
+          this.ensure(bytes.length);
+          this.buffer.set(bytes, this.offset);
+          this.offset += bytes.length;
+        }
+
+        toUint8Array() {
+          return this.buffer.slice(0, this.offset);
+        }
+      }
+
+      function serializeTreeToBinary(root) {
+        const writer = new BinaryWriter();
+        writer.writeAscii("HELPSC");
+        writer.writeInt32LE(1);
+
+        function writeNode(node) {
+          if (!node) {
+            writer.writeUint8(0x00);
+            return;
+          }
+          writer.writeUint8(0x01);
+          writer.writeUtf8String(node.tag);
+          writer.writeUtf8String(node.attrs);
+          writer.writeUtf8String(node.content);
+          writeNode(node.left);
+          writeNode(node.right);
+        }
+
+        writeNode(root);
+        return writer.toUint8Array();
+      }
+
+      // ============================================================
+      // 3. Preview Rendering
+      // ============================================================
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function renderTreePreview(root) {
+        treePreview.innerHTML = "";
+        if (!root) {
+          treePreview.innerHTML = '<div style="color:var(--text-subtle);">Enter HTML code on the left to build the binary tree.</div>';
+          return;
+        }
+
+        function appendNode(node, relation, parentEl) {
+          if (!node) return;
+          const row = document.createElement("div");
+          row.className = "tree-row";
+
+          const badge = document.createElement("span");
+          if (relation === "root") {
+            badge.className = "ptr-badge ptr-root";
+            badge.textContent = "ROOT";
+          } else if (relation === "left") {
+            badge.className = "ptr-badge ptr-left";
+            badge.textContent = "L";
+          } else {
+            badge.className = "ptr-badge ptr-right";
+            badge.textContent = "R";
+          }
+
+          const tagSpan = document.createElement("span");
+          tagSpan.style.fontWeight = "600";
+          tagSpan.textContent = `<${node.tag}>`;
+
+          const infoSpan = document.createElement("span");
+          infoSpan.style.color = "var(--text-subtle)";
+          infoSpan.style.overflow = "hidden";
+          infoSpan.style.textOverflow = "ellipsis";
+          infoSpan.style.whiteSpace = "nowrap";
+          infoSpan.textContent = node.content ? node.content : (node.attrs || "");
+
+          row.appendChild(badge);
+          row.appendChild(tagSpan);
+          row.appendChild(infoSpan);
+          parentEl.appendChild(row);
+
+          if (node.left) {
+            const wrap = document.createElement("div");
+            wrap.className = "tree-children";
+            appendNode(node.left, "left", wrap);
+            parentEl.appendChild(wrap);
+          }
+          if (node.right) {
+            appendNode(node.right, "right", parentEl);
+          }
+        }
+
+        appendNode(root, "root", treePreview);
+      }
+
+      function renderHexPreview(bytes) {
+        if (!bytes) {
+          hexPreview.textContent = "(No binary data generated)";
+          return;
+        }
+
+        const maxBytes = Math.min(bytes.length, 160);
+        const rows = [];
+        for (let i = 0; i < maxBytes; i += 16) {
+          const offsetHex = i.toString(16).padStart(4, "0");
+          const hexParts = [];
+          const asciiParts = [];
+
+          for (let j = 0; j < 16; j++) {
+            const idx = i + j;
+            if (idx < maxBytes) {
+              const b = bytes[idx];
+              const h = b.toString(16).padStart(2, "0").toUpperCase();
+              if (idx < 6) hexParts.push(`<span class="hex-sig">${h}</span>`);
+              else if (idx < 10) hexParts.push(`<span class="hex-ver">${h}</span>`);
+              else hexParts.push(h);
+
+              asciiParts.push(b >= 32 && b <= 126 ? escapeHtml(String.fromCharCode(b)) : ".");
+            } else {
+              hexParts.push("  ");
+              asciiParts.push(" ");
+            }
+          }
+          rows.push(`${offsetHex}: ${hexParts.join(" ")}  |${asciiParts.join("")}|`);
+        }
+
+        if (bytes.length > maxBytes) {
+          rows.push(`... (${bytes.length - maxBytes} more bytes)`);
+        }
+        hexPreview.innerHTML = rows.join("\n");
+      }
+
+      function updateConversion() {
+        const text = htmlInput.value;
+        if (!text.trim()) {
+          currentTree = null;
+          currentBinary = null;
+          downloadBtn.disabled = true;
+          statusPill.className = "pill pill-err";
+          statusPill.textContent = "EMPTY";
+          nodeCountPill.textContent = "0 nodes";
+          byteSizePill.textContent = "0 bytes";
+          statusMessage.textContent = "Enter HTML code in the input box to convert.";
+          renderTreePreview(null);
+          renderHexPreview(null);
+          return;
+        }
+
+        currentTree = parseHtmlToBinaryTree(text);
+        currentBinary = serializeTreeToBinary(currentTree);
+        const totalNodes = countNodes(currentTree);
+
+        downloadBtn.disabled = false;
+        statusPill.className = "pill pill-ok";
+        statusPill.textContent = "VALID";
+        nodeCountPill.textContent = `${totalNodes} nodes`;
+        byteSizePill.textContent = `${currentBinary.length} bytes`;
+        statusMessage.textContent = `Converted ${totalNodes} HTML nodes into ${currentBinary.length} binary bytes.`;
+
+        renderTreePreview(currentTree);
+        renderHexPreview(currentBinary);
+      }
+
+      // ============================================================
+      // 4. Events & Download Trigger
+      // ============================================================
+      htmlInput.addEventListener("input", updateConversion);
+
+      sampleBtn.addEventListener("click", () => {
+        htmlInput.value = SAMPLE_HTML;
+        updateConversion();
+      });
+
+      clearBtn.addEventListener("click", () => {
+        htmlInput.value = "";
+        updateConversion();
+        htmlInput.focus();
+      });
+
+      downloadBtn.addEventListener("click", () => {
+        if (!currentBinary) return;
+
+        let filename = filenameInput.value.trim() || "context-help.helpsc";
+        if (!filename.toLowerCase().endsWith(".helpsc") && !filename.toLowerCase().endsWith(".bin")) {
+          filename += ".helpsc";
+        }
+
+        const blob = new Blob([currentBinary], { type: "application/octet-stream" });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        statusMessage.textContent = `Downloaded "${filename}" (${currentBinary.length} bytes, header: HELPSC + int32(1)).`;
+      });
+
+      // Initialize with Sample HTML
+      htmlInput.value = SAMPLE_HTML;
+      updateConversion();
+    })();
+  </script>
+</body>
+</html>
